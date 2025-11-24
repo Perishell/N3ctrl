@@ -1,0 +1,37 @@
+<launch>
+	<arg name="uavname" default="fpv" />
+        <arg name="odom_topic" value="/vins_estimator/imu_propagate" />
+
+	<node pkg="n3ctrl" type="n3ctrl_node" name="n3ctrl" output="screen">
+	<!-- 接收遥控器的通道指令（如各通道杆量、模式切换拨杆信号），
+	用于模式切换（如从视觉定位切换到 GPS、启动 / 停止轨迹等）和应急控制 -->
+		<remap from="~joy" to="/djiros/rc" />
+        <remap from="~odom" to="$(arg odom_topic)" />
+		<!-- 获取无人机的惯性测量数据，包括：
+		角速度（angular_velocity，用于姿态解算）；
+		线性加速度（linear_acceleration，用于运动状态估计）。
+		辅助定位数据（如odom）优化控制算法，提升动态响应性能。 -->
+
+		<remap from="~imu" to="/djiros/imu" />
+		<!-- 接收规划模块生成的轨迹航点 / 连续轨迹，包含：
+		期望位置（x,y,z）；
+		期望速度（vx, vy, vz，可选）；
+		期望偏航角（yaw，控制无人机朝向）。
+		是 N3Ctrl 的核心控制目标，用于计算无人机需要执行的控制指令（如姿态、推力）。 -->
+
+		<remap from="~cmd" to="/position_cmd" />
+		<!-- 发布无人机的 “期望姿态 / 位置”（基于/position_cmd轨迹计算的实时目标），
+		用于调试或可视化（如在 RViz 中显示期望轨迹与实际位置的对比）。 -->
+		<remap from="~desire_pose" to="/desire_pose" />
+		<!-- 接收命令以后往外发送的话题 -->
+		<remap from="~traj_start_trigger" to="/traj_start_trigger" />
+		<!-- 将 N3Ctrl 计算出的最终控制指令（如期望姿态、推力、速度）发送给
+		djiros驱动，再由驱动转发给无人机飞控（如 N3 飞控），最终控制无人机的运动。 -->
+		<remap from="~ctrl" to="/djiros/ctrl" />
+
+                <rosparam command="load" file="$(find n3ctrl)/config/ctrl_param_$(arg uavname).yaml" />
+        <param name="work_mode" value="real-time" />
+        <param name="js_ctrl_mode" value="feedback" />
+	</node>
+ 
+</launch>

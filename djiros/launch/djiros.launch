@@ -1,0 +1,14 @@
+<launch>
+    <node pkg="djiros" type="djiros_node" name="djiros" output="screen" launch-prefix="">
+        <param name="log_level" type="string" value="info"/>
+        <param name="serial_name" type="string" value="/dev/ttyUSB0"/>
+        <param name="baud_rate" type="int" value="921600"/>
+        <!--param name="app_id" type="int" value="1075729"/-->
+        <param name="app_id" type="int" value="1172535"/>
+        <!--param name="enc_key" type="string" value="7167bc6e3fa686ad5265c76923f9942f4cd8fa253c1515984565c6872462177b"/-->  
+        <param name="enc_key" type="string" value="16536da04db545fd5b673d4c70e10a4fe9c1916af832a47126b9265aea5a7535"/> 
+        <param name="app_version" type="int" value="1"/>
+        <param name="sensor_mode" type="bool" value="true"/>
+        <param name="align_with_fmu" type="bool" value="false"/>
+	</node>
+</launch>
